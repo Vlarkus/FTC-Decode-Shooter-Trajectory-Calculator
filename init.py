@@ -22,7 +22,6 @@ tx = st.sidebar.number_input("Target X", min_value=0.0, max_value=4.0, value=flo
 ty = st.sidebar.number_input("Target Y", min_value=0.0, max_value=4.0, value=float(dataset["target"].y), step=0.1)
 tz = st.sidebar.number_input("Target Z", min_value=0.0, max_value=4.0, value=float(dataset["target"].z), step=0.1)
 
-
 # Update dataset positions
 dataset["shooter"].x, dataset["shooter"].y, dataset["shooter"].z = sx, sy, sz
 dataset["target"].x, dataset["target"].y, dataset["target"].z = tx, ty, tz
@@ -35,6 +34,8 @@ d = np.sqrt((dataset["target"].x - dataset["shooter"].x)**2 +
             (dataset["target"].y - dataset["shooter"].y)**2)
 z0, zt = dataset["shooter"].z, dataset["target"].z
 min_v = trajectory_plane.min_velocity(d, z0, zt)
+
+dataset["min_velocity"] = min_v   # 🔹 keep dataset in sync
 
 if min_v is None:
     st.sidebar.text("No valid trajectory at any velocity")

@@ -26,15 +26,6 @@ def min_velocity(d, z0, zt, g=9.8):
         return None  # no solution
     return np.sqrt(inside)
 
-# def min_velocity(d, z0, zt, g=9.8):
-#     v = 0.1
-#     while v < 200:
-#         angles = launch_angles(v, d, z0, zt)
-#         if angles:
-#             return v
-#         v += 0.1
-#     return None
-
 def show(dataset):
     st.subheader("Trajectory Plane (distance vs height)")
 
@@ -56,8 +47,6 @@ def show(dataset):
     thetas = launch_angles(v, d, z0, zt)
 
     fig, ax = plt.subplots(figsize=(6, 6))
-    
-
     ax.axhline(y=0.48, color="red", linestyle="--", label="18in height limit")
     
     if not thetas:
@@ -67,6 +56,14 @@ def show(dataset):
         for i, theta in enumerate(thetas):
             zs = trajectory(xs, v, theta, z0)
             ax.plot(xs, zs, label=f"Arc {i+1}: θ={np.degrees(theta):.1f}°")
+
+    # 🔹 Always render min velocity trajectory (purple)
+    if min_v is not None:
+        theta_min = np.arctan(min_v**2 / (g * d))
+        xs = np.linspace(0, d, 200)
+        zs_min = trajectory(xs, min_v, theta_min, z0)
+        ax.plot(xs, zs_min, color="purple", linestyle="--", linewidth=2,
+                label=f"Arc @ v_min={min_v:.2f} m/s")
 
     ax.scatter(0, z0, c="green", s=100, label="Shooter")
     ax.scatter(d, zt, c="red", s=100, label="Target")
