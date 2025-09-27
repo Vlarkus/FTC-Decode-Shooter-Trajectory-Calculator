@@ -1,5 +1,6 @@
 import streamlit as st
 import numpy as np
+import pandas as pd
 
 g = 9.8  # gravity
 
@@ -42,39 +43,47 @@ def show(dataset):
     d = np.sqrt(dx**2 + dy**2)
     z0 = shooter.z
 
-    # Term for discriminant
+    rows = []
+
+    # Discriminant
     term = v**4 - g * (g * d**2 + 2 * dz * v**2)
-    if term < 0:
-        st.error("No valid trajectories for current velocity")
-        return
+    if term >= 0:
+        sqrt_term = np.sqrt(term)
+        theta_low = np.arctan((v**2 - sqrt_term) / (g * d))
+        theta_high = np.arctan((v**2 + sqrt_term) / (g * d))
 
-    sqrt_term = np.sqrt(term)
-    theta_low = np.arctan((v**2 - sqrt_term) / (g * d))
-    theta_high = np.arctan((v**2 + sqrt_term) / (g * d))
+        # Low arc
+        xs, zs = trajectory_points(v, theta_low, d, z0)
+        rows.append({
+            "Arc": "Low arc",
+            "Velocity (m/s)": f"{v:.2f}",
+            "Path length (m)": f"{arc_length(xs, zs):.2f}",
+            "Time (s)": f"{flight_time(d, v, theta_low):.2f}"
+        })
 
-    # Compute stats for Low arc
-    xs, zs = trajectory_points(v, theta_low, d, z0)
-    arc_len = arc_length(xs, zs)
-    t_flight = flight_time(d, v, theta_low)
-    st.markdown("**Low arc:**")
-    st.write(f"  - Distance traveled: {arc_len:.2f} m")
-    st.write(f"  - Time of flight: {t_flight:.2f} s")
+        # High arc
+        xs, zs = trajectory_points(v, theta_high, d, z0)
+        rows.append({
+            "Arc": "High arc",
+            "Velocity (m/s)": f"{v:.2f}",
+            "Path length (m)": f"{arc_length(xs, zs):.2f}",
+            "Time (s)": f"{flight_time(d, v, theta_high):.2f}"
+        })
 
-    # Compute stats for High arc
-    xs, zs = trajectory_points(v, theta_high, d, z0)
-    arc_len = arc_length(xs, zs)
-    t_flight = flight_time(d, v, theta_high)
-    st.markdown("**High arc:**")
-    st.write(f"  - Distance traveled: {arc_len:.2f} m")
-    st.write(f"  - Time of flight: {t_flight:.2f} s")
-
-    # Compute stats for Min velocity arc
+    # Minimal velocity arc
     if min_v is not None:
         theta_min = np.arctan(min_v**2 / (g * d))
         xs, zs = trajectory_points(min_v, theta_min, d, z0)
-        arc_len = arc_length(xs, zs)
-        t_flight = flight_time(d, min_v, theta_min)
-        st.markdown("**Min velocity arc:**")
-        st.write(f"  - Velocity: {min_v:.2f} m/s")
-        st.write(f"  - Distance traveled: {arc_len:.2f} m")
-        st.write(f"  - Time of flight: {t_flight:.2f} s")
+        rows.append({
+            "Arc": f"Minimal velocity arc ({min_v:.2f} m/s)",
+            "Velocity (m/s)": f"{min_v:.2f}",
+            "Path length (m)": f"{arc_length(xs, zs):.2f}",
+            "Time (s)": f"{flight_time(d, min_v, theta_min):.2f}"
+        })
+
+    # Convert to table
+    if rows:
+        df = pd.DataFrame(rows)
+        st.table(df)
+    else:
+        st.error("No valid trajectories for current velocity")

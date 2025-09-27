@@ -1,8 +1,10 @@
 import streamlit as st
 import numpy as np
 import data
+import distance_graph
 import field_plane
 import stats
+import time_graph
 import trajectory_plane
 import view3d
 
@@ -60,3 +62,5 @@ field_plane.show(dataset)
 trajectory_plane.show(dataset)
 view3d.show(dataset)
 stats.show(dataset)
+distance_graph.show(dataset)
+time_graph.show(dataset)
