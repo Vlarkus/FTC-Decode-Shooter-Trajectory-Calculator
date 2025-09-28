@@ -3,6 +3,7 @@ import numpy as np
 import data
 import distance_graph
 import field_plane
+import min_velocity_graph
 import stats
 import time_graph
 import trajectory_plane
@@ -64,3 +65,4 @@ view3d.show(dataset)
 stats.show(dataset)
 distance_graph.show(dataset)
 time_graph.show(dataset)
+min_velocity_graph.show(dataset)
