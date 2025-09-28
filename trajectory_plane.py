@@ -48,6 +48,7 @@ def show(dataset):
 
     fig, ax = plt.subplots(figsize=(6, 6))
     ax.axhline(y=0.48, color="red", linestyle="--", label="18in height limit")
+    ax.axhline(y=2.44, color="black", linestyle="--", label="8ft height limit")
     
     if not thetas:
         ax.text(d/2, (z0+zt)/2, "No valid trajectory", color="black", ha="center")

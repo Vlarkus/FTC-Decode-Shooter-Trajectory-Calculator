@@ -1,7 +1,15 @@
 import streamlit as st
 import plotly.graph_objects as go
 import numpy as np
+import matplotlib.image as mpimg
 
+# Load the field image once
+img = mpimg.imread("field.png")
+nx, ny = img.shape[1], img.shape[0]
+x_img = np.linspace(0, 3.66, nx)
+y_img = np.linspace(0, 3.66, ny)
+X_img, Y_img = np.meshgrid(x_img, y_img)
+Z_img = np.zeros_like(X_img)
 
 def render_trajectories(fig, dataset, g=9.8):
     shooter = dataset["shooter"]
@@ -68,19 +76,13 @@ def render_trajectories(fig, dataset, g=9.8):
             )
         )
 
-       
-        
+        # Min velocity arc (purple)
         theta_min = np.arctan(min_velocity**2 / (g * d))
-
-        xs = np.linspace(0, d, 200)
         zs_min = z0 + xs * np.tan(theta_min) - (g * xs**2) / (
-            2 * min_velocity**2 * np.cos(theta_min)**2
+            2 * min_velocity**2 * np.cos(theta_min) ** 2
         )
-
-# Rotate into 3D
         X_min = x0 + xs * ux
         Y_min = y0 + xs * uy
-
         fig.add_trace(
             go.Scatter3d(
                 x=X_min,
@@ -88,12 +90,9 @@ def render_trajectories(fig, dataset, g=9.8):
                 z=zs_min,
                 mode="lines",
                 line=dict(color="purple", width=4, dash="dot"),
-                name=f"Min velocity arc ({min_velocity:.2f} m/s)"
+                name=f"Min velocity arc ({min_velocity:.2f} m/s)",
             )
         )
-
-
-
 
 def show(dataset):
     st.subheader("3D View")
@@ -104,11 +103,12 @@ def show(dataset):
     fig = go.Figure()
 
     # Goal polygon
+    a, b, c, d = [2.7, 2.95, 2.92, 3.66]
     points = [
-        (2.92, 3.66, 1),
-        (3.66, 2.92, 1),
-        (2.92, 3.66, 0),
-        (3.66, 2.92, 0),
+        (b, d, 1),
+        (d, a, 1),
+        (b, d, 0),
+        (d, a, 0),
     ]
     x, y, z = zip(*points)
     i = [0, 1]
@@ -129,9 +129,23 @@ def show(dataset):
         )
     )
 
+    # Field image on the floor
+    fig.add_trace(
+        go.Surface(
+            x=X_img,
+            y=Y_img,
+            z=Z_img,
+            surfacecolor=img[::-1, :, 0],  # flip vertically, use red channel
+            colorscale="Viridis",          # colorful rendering
+            showscale=False,
+            opacity=1.0,
+            name="Field"
+        )
+    )
+
     field_length = 3.66
     fig.update_layout(
-        width=1000,   
+        width=1000,
         height=800,
         scene=dict(
             xaxis=dict(range=[0, field_length], title="X", dtick=1),
@@ -139,10 +153,13 @@ def show(dataset):
             zaxis=dict(range=[0, 6], title="Z", dtick=1),
             aspectmode="manual",
             aspectratio=dict(x=1, y=1, z=2),
+            camera=dict(
+                eye=dict(x=2.5, y=-2.5, z=0.5)
+            )
         )
     )
 
-    # Trajectories (dataset carries both velocity + min_velocity)
+    # Trajectories
     render_trajectories(fig, dataset)
 
     # Shooter

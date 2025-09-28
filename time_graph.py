@@ -74,7 +74,10 @@ def show(dataset):
             xaxis=dict(range=[0, 3.66], title="Shooter X"),
             yaxis=dict(range=[0, 3.66], title="Shooter Y"),
             zaxis=dict(range=[0, 15], title="Arc length (m)"),  # or "Time (s)" for timegraph
-            aspectmode="cube"
+            aspectmode="cube",
+            camera=dict(
+                eye=dict(x=2.5, y=-2.5, z=0.5)
+            )
         )
     )
 
