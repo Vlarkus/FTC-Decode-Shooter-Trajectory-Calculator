@@ -22,20 +22,7 @@ y_img = np.linspace(3.66, 0, ny)  # flip vertically
 X_img, Y_img = np.meshgrid(x_img, y_img)
 Z_img = np.zeros_like(X_img)
 
-# Convert RGB → hex for colorscale
-
-hex_colors = np.array([
-    [mcolors.to_hex(pixel / 255.0) for pixel in row]  # normalize here
-    for row in img_rgb
-])
-
-# Flatten unique colors for mapping
-unique_colors = np.unique(hex_colors)
-color_map = {
-    c: i/(len(unique_colors)-1) if len(unique_colors) > 1 else 0
-    for i, c in enumerate(unique_colors)
-}
-numeric_img = np.vectorize(color_map.get)(hex_colors)
+gray_img = np.mean(img[:, :, :3], axis=2) / 255.0
 
 def show(dataset):
     st.subheader("Trajectory Distance Graph")
@@ -101,8 +88,8 @@ def show(dataset):
         x=X_img,
         y=Y_img,
         z=Z_img,
-        surfacecolor=numeric_img,
-        colorscale=[[i/(len(unique_colors)-1), c] for i, c in enumerate(unique_colors)],
+        surfacecolor=gray_img,
+        colorscale="Gray",
         showscale=False,
         opacity=1.0
     ))

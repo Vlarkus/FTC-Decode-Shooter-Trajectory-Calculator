@@ -7,8 +7,8 @@ class Point3D:
     z: float
 
 def default_points():
-    shooter = Point3D(0.0, 0.0, 0.0)
-    target = Point3D(3.33, 3.5, 1.016)
+    shooter = Point3D(1.85, 0.5, 0.25)
+    target = Point3D(3.25, 3.33, 1.067)
     velocity = 10.0
     min_velocity = 10.0
     return {"shooter": shooter, "target": target, "velocity": velocity, "min_velocity": min_velocity}

@@ -1,8 +1,24 @@
 
+
 import streamlit as st
 import numpy as np
 import plotly.graph_objects as go
 from stats import trajectory_points, flight_time, g
+import matplotlib.image as mpimg
+
+# Load the field image once, with downsampling for speed
+img = mpimg.imread("field.png")
+
+# Downsample factor (bigger = faster, smaller = sharper)
+factor = 5
+img = img[::factor, ::factor]
+
+nx, ny = img.shape[1], img.shape[0]
+x_img = np.linspace(0, 3.66, nx)
+y_img = np.linspace(0, 3.66, ny)
+X_img, Y_img = np.meshgrid(x_img, y_img)
+Z_img = np.zeros_like(X_img)
+
 
 def show(dataset):
     st.subheader("Trajectory Time Graph")
@@ -66,6 +82,18 @@ def show(dataset):
 
     ))
 
+    fig.add_trace(
+            go.Surface(
+                x=X_img,
+                y=Y_img,
+                z=Z_img,
+                surfacecolor=img[::-1, :, 0],  # flip vertically, use red channel
+                colorscale="Gray",          # colorful rendering
+                showscale=False,
+                opacity=1.0,
+                name="Field"
+            )
+        )
     
     fig.update_layout(
         width=1000,
@@ -73,7 +101,7 @@ def show(dataset):
         scene=dict(
             xaxis=dict(range=[0, 3.66], title="Shooter X"),
             yaxis=dict(range=[0, 3.66], title="Shooter Y"),
-            zaxis=dict(range=[0, 15], title="Arc length (m)"),  # or "Time (s)" for timegraph
+            zaxis=dict(range=[0, 3], title="Travel Time (s)"),  # or "Time (s)" for timegraph
             aspectmode="cube",
             camera=dict(
                 eye=dict(x=2.5, y=-2.5, z=0.5)

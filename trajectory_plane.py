@@ -9,21 +9,18 @@ def launch_angles(v, d, z0, zt):
     if term < 0:
         return []  # no real solution
     sqrt_term = np.sqrt(term)
-    theta1 = np.arctan((v**2 + sqrt_term) / (g * d))
-    theta2 = np.arctan((v**2 - sqrt_term) / (g * d))
-    return [theta1, theta2]
+    theta_high = np.arctan((v**2 + sqrt_term) / (g * d))
+    theta_low = np.arctan((v**2 - sqrt_term) / (g * d))
+    return [theta_low, theta_high]  # always return low first, high second
 
 def trajectory(xs, v, theta, z0):
     return z0 + xs*np.tan(theta) - (g * xs**2) / (2 * v**2 * np.cos(theta)**2)
 
 def min_velocity(d, z0, zt, g=9.8):
-    """
-    Analytic minimum velocity to hit (d, zt) from (0, z0) under gravity g.
-    """
     dz = zt - z0
     inside = g * dz + np.sqrt((g * dz)**2 + (g * d)**2)
     if inside < 0:
-        return None  # no solution
+        return None
     return np.sqrt(inside)
 
 def show(dataset):
@@ -54,9 +51,14 @@ def show(dataset):
         ax.text(d/2, (z0+zt)/2, "No valid trajectory", color="black", ha="center")
     else:
         xs = np.linspace(0, d, 200)
-        for i, theta in enumerate(thetas):
-            zs = trajectory(xs, v, theta, z0)
-            ax.plot(xs, zs, label=f"Arc {i+1}: θ={np.degrees(theta):.1f}°")
+
+        # Low arc
+        zs_low = trajectory(xs, v, thetas[0], z0)
+        ax.plot(xs, zs_low, color="orange", label=f"Low arc (θ={np.degrees(thetas[0]):.1f}°)")
+
+        # High arc
+        zs_high = trajectory(xs, v, thetas[1], z0)
+        ax.plot(xs, zs_high, color="blue", label=f"High arc (θ={np.degrees(thetas[1]):.1f}°)")
 
     # 🔹 Always render min velocity trajectory (purple)
     if min_v is not None:
@@ -64,7 +66,7 @@ def show(dataset):
         xs = np.linspace(0, d, 200)
         zs_min = trajectory(xs, min_v, theta_min, z0)
         ax.plot(xs, zs_min, color="purple", linestyle="--", linewidth=2,
-                label=f"Arc @ v_min={min_v:.2f} m/s")
+                label=f"Min velocity arc ({min_v:.2f} m/s, θ={np.degrees(theta_min):.1f}°)")
 
     ax.scatter(0, z0, c="green", s=100, label="Shooter")
     ax.scatter(d, zt, c="red", s=100, label="Target")
@@ -75,3 +77,4 @@ def show(dataset):
     ax.set_ylim(-1, 10)
     ax.legend()
     st.pyplot(fig, use_container_width=True)
+

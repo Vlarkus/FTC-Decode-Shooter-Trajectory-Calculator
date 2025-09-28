@@ -3,8 +3,13 @@ import plotly.graph_objects as go
 import numpy as np
 import matplotlib.image as mpimg
 
-# Load the field image once
+# Load the field image once, with downsampling for speed
 img = mpimg.imread("field.png")
+
+# Downsample factor (bigger = faster, smaller = sharper)
+factor = 5
+img = img[::factor, ::factor]
+
 nx, ny = img.shape[1], img.shape[0]
 x_img = np.linspace(0, 3.66, nx)
 y_img = np.linspace(0, 3.66, ny)
@@ -136,7 +141,7 @@ def show(dataset):
             y=Y_img,
             z=Z_img,
             surfacecolor=img[::-1, :, 0],  # flip vertically, use red channel
-            colorscale="Viridis",          # colorful rendering
+            colorscale="Gray",          # colorful rendering
             showscale=False,
             opacity=1.0,
             name="Field"
