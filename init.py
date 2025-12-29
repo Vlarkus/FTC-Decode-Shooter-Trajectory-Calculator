@@ -8,6 +8,7 @@ import stats
 import time_graph
 import trajectory_plane
 import view3d
+from velocity_volume import show_velocity_volume  # Import the new function
 
 st.set_page_config(page_title="Shooter Trajectory App", layout="wide")
 st.title("Shooter Trajectory Calculations")
@@ -63,6 +64,7 @@ field_plane.show(dataset)
 trajectory_plane.show(dataset)
 view3d.show(dataset)
 stats.show(dataset)
-distance_graph.show(dataset)
-time_graph.show(dataset)
-min_velocity_graph.show(dataset)
+# distance_graph.show(dataset)
+# time_graph.show(dataset)
+# min_velocity_graph.show(dataset)
+show_velocity_volume(dataset) 

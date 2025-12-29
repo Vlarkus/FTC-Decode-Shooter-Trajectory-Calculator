@@ -150,7 +150,7 @@ def show(dataset):
 
     field_length = 3.66
     fig.update_layout(
-        width=1000,
+        width=800,
         height=800,
         scene=dict(
             xaxis=dict(range=[0, field_length], title="X", dtick=1),

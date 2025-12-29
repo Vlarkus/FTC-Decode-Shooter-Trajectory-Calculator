@@ -1,34 +1,39 @@
+# velocity_volume.py
+
 import streamlit as st
 import numpy as np
 import plotly.graph_objects as go
 from stats import trajectory_points, arc_length, g
+from trajectory_plane import min_velocity
 import matplotlib.image as mpimg
-import matplotlib.colors as mcolors
 
-# Load your image
-img = mpimg.imread("field.png")
+def show_velocity_volume(dataset):
+    st.subheader("Velocity Volume Representation")
 
-# Convert image to uint8 RGB
-if img.max() <= 1.0:
-    img_rgb = (img * 255).astype(np.uint8)
-else:
-    img_rgb = img.astype(np.uint8)
+    # Load and process the field image
+    img = mpimg.imread("field.png")  # Ensure this path is correct
 
-ny, nx, _ = img_rgb.shape
+    # Convert the image to uint8 RGB format
+    if img.max() <= 1.0:
+        img_rgb = (img * 255).astype(np.uint8)
+    else:
+        img_rgb = img.astype(np.uint8)
 
-# Build X, Y grid for field size
-x_img = np.linspace(0, 3.66, nx)
-y_img = np.linspace(3.66, 0, ny)  # flip vertically
-X_img, Y_img = np.meshgrid(x_img, y_img)
-Z_img = np.zeros_like(X_img)
+    ny, nx, _ = img_rgb.shape
+    x_img = np.linspace(0, 3.66, nx)
+    y_img = np.linspace(3.66, 0, ny)  # Flip vertically
+    X_img, Y_img = np.meshgrid(x_img, y_img)
+    Z_img = np.zeros_like(X_img)
+    gray_img = np.mean(img[:, :, :3], axis=2) / 255.0
 
-gray_img = np.mean(img[:, :, :3], axis=2) / 255.0
-
-def show(dataset):
-    st.subheader("Trajectory Distance Graph")
-
+    # Extract relevant data from the dataset
     target = dataset["target"]
-    v = dataset["velocity"]
+    min_velocity_value = dataset["min_velocity"]
+    max_velocity = min_velocity(0, dataset["shooter"].z, target.z)  
+
+    if max_velocity is None:
+        st.error("Failed to compute maximum velocity.")
+        return
 
     # Field grid resolution
     N = 20
@@ -38,6 +43,8 @@ def show(dataset):
 
     Z_low = np.full_like(X, np.nan, dtype=float)
     Z_high = np.full_like(X, np.nan, dtype=float)
+
+    velocity_steps = np.linspace(min_velocity_value, max_velocity, 10)
 
     for i in range(N):
         for j in range(N):
@@ -50,40 +57,42 @@ def show(dataset):
             if d == 0:
                 continue
 
-            term = v**4 - g * (g * d**2 + 2 * dz * v**2)
-            if term < 0:
-                continue
+            for v in velocity_steps:
+                term = v**4 - g * (g * d**2 + 2 * dz * v**2)
+                if term < 0:
+                    continue
 
-            sqrt_term = np.sqrt(term)
-            theta_low = np.arctan((v**2 - sqrt_term) / (g * d))
-            theta_high = np.arctan((v**2 + sqrt_term) / (g * d))
+                sqrt_term = np.sqrt(term)
+                theta_low = np.arctan((v**2 - sqrt_term) / (g * d))
+                theta_high = np.arctan((v**2 + sqrt_term) / (g * d))
 
-            xs_traj, zs_traj = trajectory_points(v, theta_low, d, z0)
-            Z_low[i, j] = arc_length(xs_traj, zs_traj)
+                xs_traj_low, zs_traj_low = trajectory_points(v, theta_low, d, z0)
+                Z_low[i, j] = arc_length(xs_traj_low, zs_traj_low)
 
-            xs_traj, zs_traj = trajectory_points(v, theta_high, d, z0)
-            Z_high[i, j] = arc_length(xs_traj, zs_traj)
+                xs_traj_high, zs_traj_high = trajectory_points(v, theta_high, d, z0)
+                Z_high[i, j] = arc_length(xs_traj_high, zs_traj_high)
 
-    # Build 3D surface plot
+    # Build the 3D volume plot
     fig = go.Figure()
 
+    # Add lower and upper surfaces
     fig.add_trace(go.Surface(
         x=X, y=Y, z=Z_low,
-        colorscale=[[0, "orange"], [1, "orange"]],
-        opacity=0.7,
-        name="Low arc",
-        showscale=False
+        colorscale=[[0, "red"], [1, "red"]],
+        opacity=0.5,
+        name="Minimum Velocity Surface",
+        showscale=True
     ))
 
     fig.add_trace(go.Surface(
         x=X, y=Y, z=Z_high,
-        colorscale=[[0, "blue"], [1, "blue"]],
-        opacity=0.7,
-        name="High arc",
-        showscale=False
+        colorscale=[[0, "green"], [1, "green"]],
+        opacity=0.5,
+        name="Maximum Velocity Surface at 57°",
+        showscale=True
     ))
 
-    # Add colorful field image on the floor
+    # Add the image on the ground
     fig.add_trace(go.Surface(
         x=X_img,
         y=Y_img,
@@ -94,18 +103,17 @@ def show(dataset):
         opacity=1.0
     ))
 
-    fig.update_layout(
-        width=1000,
-        height=800,
-        scene=dict(
-            xaxis=dict(range=[0, 3.66], title="Shooter X"),
-            yaxis=dict(range=[0, 3.66], title="Shooter Y"),
-            zaxis=dict(range=[0, 15], title="Arc length (m)"),
-            aspectmode="cube",
-            camera=dict(
-                eye=dict(x=2.5, y=-2.5, z=0.5)
-            )
-        )
-    )
+    # Add markers for shooter and target
+    fig.add_trace(go.Scatter3d(
+        x=[dataset["shooter"].x],
+        y=[dataset["shooter"].y],
+        z=[dataset["shooter"].z],
+        mode='markers',
+        marker=dict(size=10, color='blue'),
+        name="Shooter"
+    ))
 
-    st.plotly_chart(fig, use_container_width=True)
+    fig.add_trace(go.Scatter3d(
+        x=[dataset["target"].x],
+        y=[dataset["target"].y],
+        z=[dataset["target"].z]))

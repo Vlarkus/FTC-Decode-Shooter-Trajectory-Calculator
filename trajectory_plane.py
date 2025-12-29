@@ -43,7 +43,8 @@ def show(dataset):
     # Trajectory plotting
     thetas = launch_angles(v, d, z0, zt)
 
-    fig, ax = plt.subplots(figsize=(6, 6))
+    # create a 300x300 pixel figure (3in x 3in @ 100 DPI)
+    fig, ax = plt.subplots(figsize=(3, 3), dpi=100)
     ax.axhline(y=0.48, color="red", linestyle="--", label="18in height limit")
     ax.axhline(y=2.44, color="black", linestyle="--", label="8ft height limit")
     
@@ -68,13 +69,15 @@ def show(dataset):
         ax.plot(xs, zs_min, color="purple", linestyle="--", linewidth=2,
                 label=f"Min velocity arc ({min_v:.2f} m/s, θ={np.degrees(theta_min):.1f}°)")
 
-    ax.scatter(0, z0, c="green", s=100, label="Shooter")
-    ax.scatter(d, zt, c="red", s=100, label="Target")
+    ax.scatter(0, z0, c="green", s=60, label="Shooter")
+    ax.scatter(d, zt, c="red", s=60, label="Target")
 
     ax.set_xlabel("Distance (Shooter → Target)")
     ax.set_ylabel("Height (Z)")
-    ax.set_xlim(-1, 10)
-    ax.set_ylim(-1, 10)
-    ax.legend()
-    st.pyplot(fig, use_container_width=True)
+    ax.set_xlim(0, 6)
+    ax.set_ylim(0, 6)
+    # place legend further below the plot
+    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.25), ncol=2)
+    fig.subplots_adjust(bottom=0.32)
+    st.pyplot(fig, use_container_width=False)
 

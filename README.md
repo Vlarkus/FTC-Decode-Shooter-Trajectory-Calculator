@@ -35,8 +35,8 @@ Built with **Python** and **Streamlit**, this tool lets you adjust shooter/targe
 
 1. **Clone the repository**  
 ```bash
-git clone [THIS REPO URL]
-cd [THIS REPO]
+git clone https://github.com/Vlarkus/FTC-Decode-Shooter-Trajectory-Calculator
+cd ./FTC-Decode-Shooter-Trajectory-Calculator
 ```
 
 2. **Create and activate a virtual environment**  

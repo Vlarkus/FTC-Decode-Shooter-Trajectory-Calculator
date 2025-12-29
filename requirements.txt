@@ -1,0 +1,17 @@
+# Core app framework
+streamlit>=1.36
+
+# Scientific and numeric computation
+numpy>=1.26
+pandas>=2.2
+scipy>=1.13
+
+# Plotting and visualization
+matplotlib>=3.9
+plotly>=5.24
+
+# Optional but recommended for 3D math or vector handling
+sympy>=1.13
+
+# Utility and environment support
+python-dotenv>=1.0
